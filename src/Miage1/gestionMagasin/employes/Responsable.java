@@ -1,0 +1,2 @@
+package Miage1.gestionMagasin.employes;
+public class Responsable extends Employe {private double prime;public Responsable(){}public Responsable(int id,String n,String a,double h,double p){super(id,n,a,h);prime=p;}public double getPrime(){return prime;}public void setPrime(double p){if(p<0)throw new IllegalArgumentException("Prime invalide.");prime=p;}public double calculerSalaire(){double h=getNbrHeures();return Math.min(h,20)*10+Math.max(0,h-20)*12+prime;}}

@@ -1,0 +1,2 @@
+package Miage1.gestionMagasin.employes;
+public class Vendeur extends Employe {private double tauxDeVente;public Vendeur(){}public Vendeur(int id,String n,String a,double h,double taux){super(id,n,a,h);setTauxDeVente(taux);}public double getTauxDeVente(){return tauxDeVente;}public void setTauxDeVente(double t){if(!Double.isFinite(t)||t<0)throw new IllegalArgumentException("Taux invalide.");tauxDeVente=t;}public double calculerSalaire(){return 450*tauxDeVente/100;}}

@@ -1,0 +1,25 @@
+package Miage1.gestionMagasin.app;
+import java.time.LocalDate;import java.util.LinkedList;import Miage1.gestionMagasin.produits.*;import Miage1.gestionMagasin.magasins.*;import Miage1.gestionMagasin.employes.*;import Miage1.gestionMagasin.exceptions.*;
+/** Scénarios pédagogiques existants, conservés comme mode de démonstration. */
+public class Demonstration {
+ static ProduitFruit fruit(int id,String nom,double q,String mois,double prix)throws Exception{ return new ProduitFruit(id,nom,"SoftDev",prix,q,LocalDate.of(2025,1,1),LocalDate.of(2028,1,1),mois); }
+public static GestionMagasin executer()throws Exception{
+  Produit vide=new Produit();Produit lait=new Produit(1021,"Lait","Delice");Produit yaourt=new Produit(2510,"Yaourt","Vitalait");Produit tomate=new Produit(3250,"Tomate","Sicam",1.2);
+  System.out.println("Avant modification : "+lait);lait.setPrix(30);lait.setQuantite(2);lait.setDates(LocalDate.of(2026,1,1),LocalDate.of(2026,12,1));yaourt.setPrix(45);yaourt.setQuantite(4);yaourt.setDates(LocalDate.of(2026,2,1),LocalDate.of(2026,11,1));tomate.setPrix(25);tomate.setQuantite(3);tomate.setDates(LocalDate.of(2026,3,1),LocalDate.of(2026,10,1));System.out.println("Après modification : "+lait);System.out.println("Produit vide : "+vide);
+  GestionMagasin g=new GestionMagasin();Magasin a=new Magasin(10,"Bonprix","El Mina"),b=new Magasin(20,"Monoprix","Tavragh Zein");g.ajouterMagasin(a);g.ajouterMagasin(b);System.out.println("Doublon magasin accepté ? "+g.ajouterMagasin(new Magasin(10,"Autre","")));
+  int id=1;for(int i=0;i<2;i++)a.ajouterEmploye(new Caissier(id++,"Caissier "+i,"El Mina",30, i+1));a.ajouterEmploye(new Vendeur(id++,"Vendeur A","El Mina",35,8));a.ajouterEmploye(new Responsable(id++,"Responsable A","El Mina",42,100));b.ajouterEmploye(new Caissier(id++,"Caissier B","Tavragh Zein",20,3));for(int i=0;i<3;i++)b.ajouterEmploye(new Vendeur(id++,"Vendeur B"+i,"Tavragh Zein",30,10));b.ajouterEmploye(new Responsable(id++,"Responsable B","Tavragh Zein",25,200));
+  LinkedList<Produit> lot=new LinkedList<>();lot.add(fruit(1254,"Fraise",12.3,"Janvier",70));lot.add(fruit(1224,"Pastèque",50,"Mars",90));lot.add(fruit(7896,"Mandarine",25.6,"Juin",60));lot.add(new ProduitLegume(8521,"Artichauts","SoftDev",40,14,LocalDate.of(2025,1,1),LocalDate.of(2028,1,1),"Décembre"));for(Produit p:lot)g.ajouterProduit(p,a);
+  g.ajouterProduit(lait,a);g.ajouterProduit(yaourt,b);g.ajouterProduit(tomate,b);
+  try{g.ajouterProduit(lot.getFirst(),a);}catch(ExceptionProduitExistant e){System.out.println("Doublon produit : "+e.getMessage());}
+  try{g.ajouterProduit(new Produit(999,"Trop","Plein"),a);}catch(ExceptionMagasinPlein e){System.out.println("Sixième produit : "+e.getMessage());}
+  try{new Produit(1,"Erreur","X",-1);}catch(ExceptionPrixInvalide e){System.out.println("Prix négatif : "+e.getMessage());}try{new Produit(1,"Erreur","X",1001);}catch(ExceptionPrixInvalide e){System.out.println("Prix supérieur : "+e.getMessage());}try{lait.setDates(LocalDate.of(2026,5,1),LocalDate.of(2026,4,1));}catch(ExceptionDateInvalide e){System.out.println("Dates invalides : "+e.getMessage());}
+  try{b.ajouterEmploye(new Vendeur(99,"Extra","",1,1));}catch(ExceptionMaxEmployes e){System.out.println("Sixième employé : "+e.getMessage());}
+  a.afficherMag();b.afficherMag();System.out.println("Stock fruit magasin A : "+a.calculStock());System.out.println("Prix moyen A : "+g.calculerPrixMoyen(a));System.out.println("Plus cher A : "+g.getProduitLePlusCher(a));System.out.println("Total produits : "+g.nombreTotalProduits());System.out.println("Magasin max : "+g.getAllMax().getNom());System.out.println("Recherche inexistant : "+g.chercherProduit(new Produit(404,"Absent","")));
+  ProduitFruit f=fruit(44,"Test fruit",1,"Décembre",5);ProduitLegume l=new ProduitLegume(45,"Test légume","X",5,1,LocalDate.of(2026,1,1),LocalDate.of(2027,1,1),"Décembre");System.out.println("Frais fruit Janvier : "+f.estFrais("Janvier")+", légume Janvier : "+l.estFrais("Janvier"));try{f.estFrais("MoisInconnu");}catch(IllegalArgumentException e){System.out.println("Mois invalide : "+e.getMessage());}
+  try{new ProduitFruit(46,"Expiré","X",2,1,LocalDate.of(2020,1,1),LocalDate.of(2020,2,1),"Janvier");b.ajouterProduit(new ProduitFruit(46,"Expiré","X",2,1,LocalDate.of(2020,1,1),LocalDate.of(2020,2,1),"Janvier"));}catch(Exception ex){System.out.println(ex.getMessage());}g.ExpiredProduits(g.getListeMagasins());
+  ListMag videListe=new ListMag();Magasin sans=new Magasin(30,"Vide","A");videListe.ajouter(sans);System.out.println("Prix moyen magasin vide : "+sans.calculerPrixMoyen());System.out.println("Égalité nombre produits : "+(g.getTwoMax(a,b)==a));
+  // Suppressions successives pour couvrir tête, milieu et fin d'une liste chaînée.
+  Magasin demo=new Magasin(40,"Suppression","Test");for(int i=1;i<=3;i++)demo.ajouterProduit(new Produit(i,"P"+i,"X"));g.delProduit(new Produit(1,"",""),demo);g.delProduit(new Produit(2,"",""),demo);g.delProduit(new Produit(3,"",""),demo);System.out.println("Suppression tête/milieu/fin : "+demo.getListeProduits().taille());
+  return g;
+ }
+}

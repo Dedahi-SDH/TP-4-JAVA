@@ -1,0 +1,2 @@
+package Miage1.gestionMagasin.employes;
+public class Caissier extends Employe {private int numeroDeCaisse;public Caissier(){}public Caissier(int id,String n,String a,double h,int caisse){super(id,n,a,h);numeroDeCaisse=caisse;}public int getNumeroDeCaisse(){return numeroDeCaisse;}public void setNumeroDeCaisse(int n){numeroDeCaisse=n;}public double calculerSalaire(){double h=getNbrHeures();return Math.min(h,25)*5+Math.max(0,h-25)*5.75;}}
